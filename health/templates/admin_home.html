@@ -1,0 +1,70 @@
+{% extends 'base_app.html' %}
+{% load health_extras %}
+{% block title %}Admin dashboard{% endblock %}
+{% block page_title %}Admin Dashboard{% endblock %}
+{% block content %}
+<div class="welcome">
+  <div>
+    <h2>Welcome, Administrator</h2>
+    <p>Overview of the {{ SITE_NAME }}.</p>
+  </div>
+  <div class="flex gap-1 wrap">
+    <a href="{% url 'add_doctor' %}" class="btn btn-light"><i class="fa fa-plus"></i> Add doctor</a>
+    <a href="{% url 'model_performance' %}" class="btn btn-primary"><i class="fa fa-cogs"></i> AI model</a>
+  </div>
+</div>
+
+<div class="grid grid-4 mb-3">
+  <a class="stat" href="{% url 'view_doctor' %}"><span class="stat-icon tone-blue"><i class="fa fa-user-md"></i></span><div><div class="stat-value">{{ doc }}</div><div class="stat-label">Doctors{% if pending %} · <span style="color:var(--warning)">{{ pending }} pending</span>{% endif %}</div></div></a>
+  <a class="stat" href="{% url 'view_patient' %}"><span class="stat-icon tone-green"><i class="fa fa-users"></i></span><div><div class="stat-value">{{ pat }}</div><div class="stat-label">Patients</div></div></a>
+  <a class="stat" href="{% url 'view_search_pat' %}"><span class="stat-icon tone-violet"><i class="fa fa-microchip"></i></span><div><div class="stat-value">{{ dis }}</div><div class="stat-label">Predictions · {{ risky }} at risk</div></div></a>
+  <a class="stat" href="{% url 'view_feedback' %}"><span class="stat-icon tone-amber"><i class="fa fa-comments"></i></span><div><div class="stat-value">{{ feed }}</div><div class="stat-label">Feedback{% if contacts %} · {{ contacts }} new message{{ contacts|pluralize }}{% endif %}</div></div></a>
+</div>
+
+<div class="grid grid-main">
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title"><i class="fa fa-clock-o"></i> Latest predictions</h3>
+      <a href="{% url 'view_search_pat' %}" class="btn btn-outline btn-sm">View all</a>
+    </div>
+    {% if recent %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Patient</th><th>City</th><th>Date</th><th>Result</th><th>Risk</th></tr></thead>
+        <tbody>
+        {% for r in recent %}
+          <tr>
+            <td><a href="{% url 'prediction_result' r.pk %}"><b>{{ r.patient.full_name }}</b></a></td>
+            <td>{{ r.patient.address }}</td>
+            <td class="nowrap">{{ r.created|date:"d M Y, H:i" }}</td>
+            <td>{% if r.has_disease %}<span class="badge badge-danger">Risk</span>{% else %}<span class="badge badge-success">Healthy</span>{% endif %}</td>
+            <td>{% if r.risk_percent is not None %}{{ r.risk_percent }}%{% else %}—{% endif %}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty"><i class="fa fa-microchip"></i>No predictions yet.</div>
+    {% endif %}
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title"><i class="fa fa-cogs"></i> AI model</h3>
+      <a href="{% url 'model_performance' %}" class="btn btn-outline btn-sm">Details</a>
+    </div>
+    {% if metrics %}
+      <p class="mb-1"><b>{{ metrics.model_name }}</b> <span class="muted small">· trained {{ metrics.trained_at }}</span></p>
+      <div class="grid grid-2" style="gap:.75rem">
+        <div class="metric"><b>{{ metrics.accuracy|pct }}</b><span>Accuracy</span></div>
+        <div class="metric"><b>{{ metrics.roc_auc|floatformat:3 }}</b><span>ROC-AUC</span></div>
+        <div class="metric"><b>{{ metrics.precision|pct }}</b><span>Precision</span></div>
+        <div class="metric"><b>{{ metrics.recall|pct }}</b><span>Recall</span></div>
+      </div>
+      <p class="muted small mt-2 mb-0">Trained on {{ metrics.n_rows }} records ({{ metrics.dataset }}).</p>
+    {% else %}
+      <div class="notice notice-warning">The model has not been trained yet. Open <a href="{% url 'model_performance' %}">AI Model</a> to train it.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

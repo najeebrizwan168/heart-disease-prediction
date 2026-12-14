@@ -1,0 +1,105 @@
+{% extends 'base_public.html' %}
+{% load health_extras %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="container">
+    <div>
+      <span class="eyebrow"><i class="fa fa-microchip"></i> {{ PROJECT_TYPE }} · Machine Learning</span>
+      <h1>Predict heart disease risk <span>early</span>, with artificial intelligence.</h1>
+      <p class="lead">Enter 13 routine clinical measurements and our trained AI model estimates the probability of heart disease in seconds. It also highlights risk factors and connects you with doctors in your city.</p>
+      <div class="hero-actions">
+        {% if user_role %}
+          <a href="{% url 'dashboard' %}" class="btn btn-primary btn-lg"><i class="fa fa-th-large"></i> Go to dashboard</a>
+        {% else %}
+          <a href="{% url 'signup' %}" class="btn btn-primary btn-lg"><i class="fa fa-heartbeat"></i> Check your heart</a>
+          <a href="{% url 'login' %}" class="btn btn-outline btn-lg">I have an account</a>
+        {% endif %}
+      </div>
+      <div class="hero-stats">
+        <div><strong>{% if metrics %}{{ metrics.accuracy|pct }}{% else %}–{% endif %}</strong><span>Hold-out accuracy</span></div>
+        <div><strong>{% if metrics %}{{ metrics.roc_auc|floatformat:2 }}{% else %}–{% endif %}</strong><span>ROC-AUC score</span></div>
+        <div><strong>{{ stats.predictions }}</strong><span>Predictions made</span></div>
+        <div><strong>{{ stats.doctors }}</strong><span>Verified doctors</span></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="monitor">
+        <div class="monitor-top"><span><i class="fa fa-heartbeat"></i> Cardiac monitor</span><span class="live">AI live analysis</span></div>
+        <svg class="ecg" viewBox="0 0 600 140" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 80 H90 L105 70 L118 80 H160 L172 92 L186 18 L200 122 L214 80 H270 L292 62 L314 80 H380 L392 92 L406 18 L420 122 L434 80 H490 L512 62 L534 80 H600"/>
+        </svg>
+        <div class="monitor-grid">
+          <div><small>Heart rate</small><b>72</b> <small style="display:inline">bpm</small></div>
+          <div><small>Blood pressure</small><b>120/80</b></div>
+          <div><small>Cholesterol</small><b>190</b> <small style="display:inline">mg/dl</small></div>
+        </div>
+      </div>
+      <div class="floating one"><span class="stat-icon tone-green" style="width:40px;height:40px;font-size:1rem"><i class="fa fa-check"></i></span><div><b>Low risk</b><span class="muted">Probability 12%</span></div></div>
+      <div class="floating two"><span class="stat-icon tone-rose" style="width:40px;height:40px;font-size:1rem"><i class="fa fa-cogs"></i></span><div><b>{{ metrics.model_name|default:"AI model" }}</b><span class="muted">Trained &amp; validated</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <h2>Everything in one AI-powered platform</h2>
+      <p>Separate, secure workspaces for patients, doctors and administrators.</p>
+    </div>
+    <div class="grid grid-3">
+      <div class="feature"><div class="stat-icon tone-rose"><i class="fa fa-heartbeat"></i></div><h4>AI risk prediction</h4><p>A machine-learning model that combines SVM, Naive Bayes and ID3, trained on real patients from the UCI Cleveland heart dataset, gives you a risk probability, not just a yes/no answer.</p></div>
+      <div class="feature"><div class="stat-icon tone-amber"><i class="fa fa-exclamation-triangle"></i></div><h4>Explained risk factors</h4><p>See which of your values, such as blood pressure, cholesterol or ECG findings, fall outside healthy ranges.</p></div>
+      <div class="feature"><div class="stat-icon tone-blue"><i class="fa fa-user-md"></i></div><h4>Find doctors near you</h4><p>When risk is detected, the system suggests approved doctors in your city. You can also search by name or specialization.</p></div>
+      <div class="feature"><div class="stat-icon tone-green"><i class="fa fa-history"></i></div><h4>Prediction history</h4><p>Every check is saved, so you can track your heart health over time and share it with your doctor.</p></div>
+      <div class="feature"><div class="stat-icon tone-violet"><i class="fa fa-line-chart"></i></div><h4>Transparent model metrics</h4><p>Admins see accuracy, precision, recall, F1, ROC-AUC, a confusion matrix and a comparison of the SVM, Naive Bayes and ID3 models.</p></div>
+      <div class="feature"><div class="stat-icon tone-rose"><i class="fa fa-upload"></i></div><h4>Upload new datasets</h4><p>Admins can upload a new CSV dataset. It is validated, and the AI model retrains automatically.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head">
+      <h2>How it works</h2>
+      <p>From registration to result in under a minute.</p>
+    </div>
+    <div class="grid grid-4">
+      <div class="step"><div class="step-num">1</div><h4>Register</h4><p>Create a free patient account. Doctors are verified by the admin.</p></div>
+      <div class="step"><div class="step-num">2</div><h4>Enter your data</h4><p>Fill in 13 clinical values from your medical reports.</p></div>
+      <div class="step"><div class="step-num">3</div><h4>AI analysis</h4><p>The trained model calculates your heart-disease probability.</p></div>
+      <div class="step"><div class="step-num">4</div><h4>Take action</h4><p>Review your risk factors and contact a recommended doctor.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <h2>Meet the team</h2>
+      <p>{{ PROJECT_TYPE }}, designed and developed by</p>
+    </div>
+    <div class="grid grid-4">
+      {% for d in DEVELOPERS %}
+      <div class="card team-card">
+        <span class="avatar avatar-lg">{{ d|initials }}</span>
+        <h4>{{ d }}</h4>
+        <span class="muted">Developer</span>
+      </div>
+      {% endfor %}
+      <div class="card team-card">
+        <span class="avatar avatar-lg" style="background:linear-gradient(135deg,#0f172a,#475569)"><i class="fa fa-graduation-cap"></i></span>
+        <h4>{{ SUPERVISOR }}</h4>
+        <span class="muted">Project Supervisor</span>
+      </div>
+    </div>
+    <div class="cta mt-4">
+      <div>
+        <h2>Know your heart. It takes one minute.</h2>
+        <p>Early detection saves lives. Check your risk today.</p>
+      </div>
+      <a href="{% if user_role %}{% url 'dashboard' %}{% else %}{% url 'signup' %}{% endif %}" class="btn btn-light btn-lg"><i class="fa fa-arrow-right"></i> Start now</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

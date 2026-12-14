@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block body_class %}app-body{% endblock %}
+{% block layout %}
+{% with url=request.resolver_match.url_name %}
+<div class="app">
+  <aside class="sidebar">
+    <a class="brand" href="{% url 'dashboard' %}">
+      <span class="brand-mark"><i class="fa fa-heartbeat"></i></span>
+      <span>{{ SITE_SHORT_NAME }}<small>AI Heart Disease Prediction</small></span>
+    </a>
+
+    {% if user_role == 'admin' %}
+    <div class="side-label">Administration</div>
+    <nav class="side-nav">
+      <a href="{% url 'admin_home' %}" class="{% if url == 'admin_home' %}active{% endif %}"><i class="fa fa-th-large"></i> Dashboard</a>
+      <a href="{% url 'view_doctor' %}" class="{% if url == 'view_doctor' or url == 'change_doctor' %}active{% endif %}"><i class="fa fa-user-md"></i> Doctors</a>
+      <a href="{% url 'add_doctor' %}" class="{% if url == 'add_doctor' %}active{% endif %}"><i class="fa fa-plus-circle"></i> Add Doctor</a>
+      <a href="{% url 'view_patient' %}" class="{% if url == 'view_patient' %}active{% endif %}"><i class="fa fa-users"></i> Patients</a>
+      <a href="{% url 'view_search_pat' %}" class="{% if url == 'view_search_pat' or url == 'prediction_result' %}active{% endif %}"><i class="fa fa-history"></i> Prediction Logs</a>
+      <a href="{% url 'view_feedback' %}" class="{% if url == 'view_feedback' %}active{% endif %}"><i class="fa fa-comments"></i> Feedback &amp; Messages</a>
+      <a href="{% url 'search_doctor' %}" class="{% if url == 'search_doctor' %}active{% endif %}"><i class="fa fa-search"></i> Find Doctor</a>
+    </nav>
+    <div class="side-label">Artificial Intelligence</div>
+    <nav class="side-nav">
+      <a href="{% url 'model_performance' %}" class="{% if url == 'model_performance' %}active{% endif %}"><i class="fa fa-cogs"></i> AI Model &amp; Dataset</a>
+      <a href="{% url 'admin:index' %}"><i class="fa fa-database"></i> Database Admin</a>
+    </nav>
+    {% elif user_role == 'doctor' %}
+    <div class="side-label">Doctor</div>
+    <nav class="side-nav">
+      <a href="{% url 'doctor_home' %}" class="{% if url == 'doctor_home' %}active{% endif %}"><i class="fa fa-th-large"></i> Dashboard</a>
+      <a href="{% url 'view_patient' %}" class="{% if url == 'view_patient' %}active{% endif %}"><i class="fa fa-users"></i> My Patients</a>
+      <a href="{% url 'view_search_pat' %}" class="{% if url == 'view_search_pat' or url == 'prediction_result' %}active{% endif %}"><i class="fa fa-history"></i> Patient Predictions</a>
+    </nav>
+    {% elif user_role == 'patient' %}
+    <div class="side-label">Patient</div>
+    <nav class="side-nav">
+      <a href="{% url 'patient_home' %}" class="{% if url == 'patient_home' %}active{% endif %}"><i class="fa fa-th-large"></i> Dashboard</a>
+      <a href="{% url 'add_heartdetail' %}" class="{% if url == 'add_heartdetail' %}active{% endif %}"><i class="fa fa-heartbeat"></i> New AI Prediction</a>
+      <a href="{% url 'view_search_pat' %}" class="{% if url == 'view_search_pat' or url == 'prediction_result' %}active{% endif %}"><i class="fa fa-history"></i> My History</a>
+      <a href="{% url 'search_doctor' %}" class="{% if url == 'search_doctor' %}active{% endif %}"><i class="fa fa-user-md"></i> Find a Doctor</a>
+      <a href="{% url 'sent_feedback' %}" class="{% if url == 'sent_feedback' %}active{% endif %}"><i class="fa fa-comment"></i> Feedback</a>
+    </nav>
+    {% endif %}
+
+    <div class="side-label">Account</div>
+    <nav class="side-nav">
+      {% if user_role != 'admin' %}
+      <a href="{% url 'profile_doctor' %}" class="{% if url == 'profile_doctor' or url == 'edit_profile' %}active{% endif %}"><i class="fa fa-id-card"></i> My Profile</a>
+      {% endif %}
+      <a href="{% url 'change_password' %}" class="{% if url == 'change_password' %}active{% endif %}"><i class="fa fa-key"></i> Change Password</a>
+      <a href="{% url 'home' %}"><i class="fa fa-globe"></i> Public Website</a>
+      <a href="{% url 'logout' %}"><i class="fa fa-sign-out"></i> Logout</a>
+    </nav>
+
+    <div class="side-foot">
+      {{ PROJECT_TYPE }}<br>
+      Developed by <strong>{{ DEVELOPERS|join:", " }}</strong><br>
+      Supervisor: <strong>{{ SUPERVISOR }}</strong>
+    </div>
+  </aside>
+  <div class="backdrop"></div>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="flex items-center">
+        <button class="sidebar-toggle" aria-label="Open menu"><i class="fa fa-bars"></i></button>
+        <div class="topbar-title">{% block page_title %}Dashboard{% endblock %}<small>{% now "l, d F Y" %}</small></div>
+      </div>
+      <div class="dropdown">
+        <button class="user-chip" data-dropdown>
+          {% include 'partials/avatar.html' with u=request.user %}
+          <span class="name">{{ request.user.get_full_name|default:request.user.username }}<small>{{ user_role }}</small></span>
+          <i class="fa fa-angle-down" style="color:#94a3b8;margin-right:.3rem"></i>
+        </button>
+        <div class="dropdown-menu">
+          {% if user_role != 'admin' %}<a href="{% url 'profile_doctor' %}"><i class="fa fa-id-card"></i> My Profile</a>{% endif %}
+          <a href="{% url 'change_password' %}"><i class="fa fa-key"></i> Change Password</a>
+          <div class="dropdown-divider"></div>
+          <a href="{% url 'logout' %}"><i class="fa fa-sign-out"></i> Logout</a>
+        </div>
+      </div>
+    </header>
+
+    <div class="content">
+      {% block content %}{% endblock %}
+    </div>
+
+    <footer class="app-footer">
+      <span>&copy; {% now "Y" %} {{ SITE_NAME }} · {{ PROJECT_TYPE }}</span>
+      <span>Developed by <strong>{{ DEVELOPERS|join:", " }}</strong> · Supervised by <strong>{{ SUPERVISOR }}</strong></span>
+    </footer>
+  </div>
+</div>
+{% endwith %}
+{% endblock %}

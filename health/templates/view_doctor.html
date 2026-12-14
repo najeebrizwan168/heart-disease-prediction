@@ -1,0 +1,41 @@
+{% extends 'base_app.html' %}
+{% block title %}Doctors{% endblock %}
+{% block page_title %}Doctors{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Doctor records</h1><p>Approve newly registered doctors, edit or remove them.</p></div>
+  <a href="{% url 'add_doctor' %}" class="btn btn-primary"><i class="fa fa-plus"></i> Add doctor</a>
+</div>
+<div class="card">
+  <div class="table-tools">
+    <div class="input-icon table-search"><i class="fa fa-search"></i><input class="form-input" placeholder="Search doctors…" data-table-search="#doctors"></div>
+  </div>
+  <div class="table-wrap">
+    <table class="table" id="doctors">
+      <thead><tr><th data-sort>Doctor</th><th data-sort>Contact</th><th data-sort>Specialization / City</th><th data-sort>Status</th><th class="text-right">Actions</th></tr></thead>
+      <tbody>
+      {% for i in doc %}
+        <tr data-row>
+          <td><div class="person">{% include 'partials/avatar.html' with u=i.user img=i.image %}<div><strong>Dr. {{ i.full_name }}</strong><span>@{{ i.user.username }} · {{ i.user.email|default:"no email" }}</span></div></div></td>
+          <td class="nowrap">{{ i.contact }}</td>
+          <td><b style="color:var(--ink)">{{ i.category|default:"—" }}</b><br><small class="muted"><i class="fa fa-map-marker"></i> {{ i.address }}</small></td>
+          <td>{% if i.is_approved %}<span class="badge badge-success"><i class="fa fa-check"></i> Authorized</span>{% else %}<span class="badge badge-warning"><i class="fa fa-clock-o"></i> Pending</span>{% endif %}</td>
+          <td>
+            <div class="actions">
+              <form class="inline" method="post" action="{% url 'assign_status' i.id %}" data-confirm="{% if i.is_approved %}Withdraw approval for Dr. {{ i.full_name }}?{% else %}Approve Dr. {{ i.full_name }}?{% endif %}">
+                {% csrf_token %}
+                {% if i.is_approved %}<button class="btn btn-outline btn-sm"><i class="fa fa-ban"></i> Revoke</button>{% else %}<button class="btn btn-success btn-sm"><i class="fa fa-check"></i> Approve</button>{% endif %}
+              </form>
+              <a href="{% url 'change_doctor' i.id %}" class="btn btn-outline btn-sm btn-icon" title="Edit"><i class="fa fa-pencil"></i></a>
+              <form class="inline" method="post" action="{% url 'delete_doctor' i.id %}" data-confirm="Delete Dr. {{ i.full_name }}? This cannot be undone.">{% csrf_token %}<button class="btn btn-danger btn-sm btn-icon" title="Delete"><i class="fa fa-trash-o"></i></button></form>
+            </div>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5"><div class="empty"><i class="fa fa-user-md"></i>No doctors yet.</div></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

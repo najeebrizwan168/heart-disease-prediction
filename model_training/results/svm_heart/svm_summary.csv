@@ -1,0 +1,15 @@
+model,family,setting,cv_accuracy,cv_accuracy_std,precision,recall,f1,roc_auc,train_accuracy,kernel,notebook_split_accuracy
+SVM linear (C=1000),SVM,assignment,0.8361,0.071,0.8166,0.9063,0.8576,0.8997,0.8583,linear,0.8197
+SVM linear (tuned),SVM,tuned,0.8302,0.0643,0.8039,0.9135,0.8538,0.9018,0.8508,linear,0.8361
+SVM poly (C=1000),SVM,assignment,0.7505,0.0683,0.7733,0.7754,0.7699,0.785,1.0,poly,0.7869
+SVM poly (tuned),SVM,tuned,0.8296,0.0651,0.8032,0.914,0.8536,0.9088,0.8671,poly,0.8361
+SVM rbf (C=1000),SVM,assignment,0.7663,0.0719,0.791,0.7852,0.7837,0.8491,1.0,rbf,0.8197
+SVM rbf (tuned),SVM,tuned,0.8354,0.0641,0.8108,0.915,0.8581,0.9039,0.8697,rbf,0.8361
+Logistic Regression,other,notebook defaults,0.8321,0.0652,0.8148,0.899,0.8531,0.8978,0.8524,,0.8525
+Naive Bayes,other,notebook defaults,0.8137,0.0672,0.8241,0.8446,0.8311,0.8965,0.8401,,0.8525
+"Linear SVM (notebook, unscaled, C=1)",other,notebook defaults,0.8334,0.0692,0.813,0.905,0.8552,0.8989,0.8582,,0.8197
+KNN (k=7),other,notebook defaults,0.6628,0.0794,0.6795,0.7343,0.7022,0.7005,0.7447,,0.6721
+Decision Tree,other,notebook defaults,0.7667,0.0704,0.7905,0.7846,0.7835,0.7654,1.0,,0.7869
+Random Forest,other,notebook defaults,0.828,0.0707,0.8297,0.8662,0.8452,0.9058,1.0,,0.8852
+XGBoost,other,notebook defaults,0.8004,0.0656,0.806,0.8412,0.8194,0.8761,1.0,,0.8361
+"Neural Network (11 relu, sklearn)",other,notebook defaults,0.8103,0.0743,0.817,0.847,0.8286,0.8564,0.9613,,0.8852

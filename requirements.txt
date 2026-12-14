@@ -1,0 +1,10 @@
+# AI Heart Disease Prediction System
+# Developed by Najeeb ul Rehman, Abdul Moez & Usman. Supervised by Sir Asif.
+# Tested with Python 3.14 and these exact versions:
+Django==6.1.4
+djangorestframework==3.18.3
+scikit-learn==1.9.1
+pandas==3.0.6
+numpy==2.5.2
+joblib==1.6.0
+tzdata==2026.4

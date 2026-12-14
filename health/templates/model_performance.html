@@ -1,0 +1,146 @@
+{% extends 'base_app.html' %}
+{% load health_extras %}
+{% block title %}AI model{% endblock %}
+{% block page_title %}AI Model &amp; Dataset{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>AI model performance</h1>
+    <p>Trained on <b>{{ metrics.n_rows|default:"" }} {% if syn %}synthetic {% endif %}patients</b>. The model combines SVM, Naive Bayes and ID3 (soft voting); each is also scored with repeated stratified 5-fold cross-validation. Final scores are measured on a separate 20% hold-out test set.</p>
+  </div>
+  <form method="post" data-busy="Training… (about 30 s)">
+    {% csrf_token %}<input type="hidden" name="action" value="retrain">
+    <button class="btn btn-dark" type="submit"><i class="fa fa-refresh"></i> Re-train model</button>
+  </form>
+</div>
+
+{% if metrics %}
+<div class="grid grid-4 mb-3">
+  <div class="stat"><span class="stat-icon tone-rose"><i class="fa fa-bullseye"></i></span><div><div class="stat-value">{{ metrics.accuracy|pct }}</div><div class="stat-label">Hold-out accuracy</div></div></div>
+  <div class="stat"><span class="stat-icon tone-blue"><i class="fa fa-random"></i></span><div><div class="stat-value">{{ metrics.cv_mean|pct }}</div><div class="stat-label">CV accuracy ± {{ metrics.cv_std|pct }}</div></div></div>
+  <div class="stat"><span class="stat-icon tone-green"><i class="fa fa-area-chart"></i></span><div><div class="stat-value">{{ metrics.roc_auc|floatformat:3 }}</div><div class="stat-label">ROC-AUC</div></div></div>
+  <div class="stat"><span class="stat-icon tone-violet"><i class="fa fa-microchip"></i></span><div><div class="stat-value" style="font-size:1.1rem">{{ metrics.model_name }}</div><div class="stat-label">Selected algorithm</div></div></div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <h3 class="card-title"><i class="fa fa-th"></i> Confusion matrix <small class="muted">(test set, {{ metrics.n_test }} patients)</small></h3>
+    <div class="cm mt-2">
+      <div></div><div class="h">Predicted healthy</div><div class="h">Predicted disease</div>
+      <div class="h">Actual healthy</div>
+      <div class="c ok">{{ metrics.confusion_matrix.0.0 }}<small>True negatives</small></div>
+      <div class="c bad">{{ metrics.confusion_matrix.0.1 }}<small>False positives</small></div>
+      <div class="h">Actual disease</div>
+      <div class="c bad">{{ metrics.confusion_matrix.1.0 }}<small>False negatives</small></div>
+      <div class="c ok">{{ metrics.confusion_matrix.1.1 }}<small>True positives</small></div>
+    </div>
+    <div class="grid grid-3 mt-3" style="gap:.75rem">
+      <div class="metric"><b>{{ metrics.precision|pct }}</b><span>Precision</span></div>
+      <div class="metric"><b>{{ metrics.recall|pct }}</b><span>Recall (sensitivity)</span></div>
+      <div class="metric"><b>{{ metrics.f1|pct }}</b><span>F1-score</span></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3 class="card-title"><i class="fa fa-bar-chart"></i> Algorithm comparison</h3>
+    <div class="table-wrap mt-2">
+      <table class="table">
+        <thead><tr><th>Algorithm</th><th>CV accuracy</th><th>Hold-out</th></tr></thead>
+        <tbody>
+        {% for r in metrics.comparison %}
+          <tr {% if r.name == metrics.model_name %}style="background:var(--primary-50)"{% endif %}>
+            <td class="nowrap"><b>{{ r.name }}</b>{% if r.name == metrics.model_name %} <span class="badge badge-danger">selected</span>{% endif %}</td>
+            <td style="min-width:170px"><div class="flex items-center gap-1"><div class="bar" style="flex:1"><i style="width:{{ r.cv_mean|times100|stringformat:'s' }}%"></i></div><small class="nowrap">{{ r.cv_mean|pct }} ± {{ r.cv_std|pct }}</small></div></td>
+            <td>{{ r.test_accuracy|pct }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="muted small mt-2 mb-0">The algorithm is chosen by cross-validation score only. The hold-out set is never used for selection, so the reported accuracy is an honest estimate. The production model is then re-fitted on all {{ metrics.n_rows }} records.</p>
+  </div>
+</div>
+
+{% if syn %}
+<div class="card mt-3">
+  <div class="card-header">
+    <h3 class="card-title"><i class="fa fa-flask"></i> Synthetic training dataset</h3>
+    <span class="badge badge-info">{{ syn.n_synthetic }} synthetic patients</span>
+  </div>
+  <p class="muted">The model is trained <b>only on synthetic patients</b>. They were generated from the {{ syn.source_rows_used }} real UCI Cleveland patients with a <b>{{ syn.method }}</b>. Each class keeps its own statistical profile and the correlations between features. {{ syn.exact_copies_of_real_patients }} of the synthetic rows are copies of a real patient.</p>
+  <div class="grid grid-2">
+    <div>
+      <h4>Real-world check <small class="muted">({{ syn.real_test_rows }} real patients the generator never saw)</small></h4>
+      {% if real_check %}
+      <div class="grid grid-2" style="gap:.75rem">
+        <div class="metric"><b>{{ real_check.synthetic_trained_accuracy|pct }}</b><span>{{ metrics.model_name }} trained on synthetic → accuracy on REAL patients</span></div>
+        <div class="metric"><b>{{ real_check.real_trained_accuracy|pct }}</b><span>Same algorithm trained on real data (baseline)</span></div>
+        <div class="metric"><b>{{ real_check.synthetic_trained_roc_auc|floatformat:3 }}</b><span>ROC-AUC on real (synthetic-trained)</span></div>
+        <div class="metric"><b>{{ real_check.real_trained_roc_auc|floatformat:3 }}</b><span>ROC-AUC on real (real-trained)</span></div>
+      </div>
+      {% endif %}
+      <div class="notice notice-warning small mt-2"><i class="fa fa-info-circle"></i> Scores measured on synthetic test patients (top of this page) are usually higher than on real patients, because generated data is less noisy. The real-world check is the honest figure. The real test set is small, so expect about ±4%.</div>
+    </div>
+    <div>
+      <h4>Synthetic vs real (class averages)</h4>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Feature</th><th>Group</th><th>Real</th><th>Synthetic</th></tr></thead>
+          <tbody>{% for r in syn.means %}<tr><td>{{ r.feature }}</td><td>{{ r.group }}</td><td>{{ r.real_mean }}</td><td><b>{{ r.synthetic_mean }}</b></td></tr>{% endfor %}</tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div class="grid grid-2 mt-3">
+  <div class="card">
+    <h3 class="card-title"><i class="fa fa-database"></i> Training data</h3>
+    <div class="kv-row"><span>Dataset file</span><b>{{ metrics.dataset }}</b></div>
+    <div class="kv-row"><span>Records</span><b>{{ metrics.n_rows }} (train {{ metrics.n_train }} / test {{ metrics.n_test }})</b></div>
+    <div class="kv-row"><span>Heart disease / healthy</span><b>{{ metrics.n_disease }} / {{ metrics.n_healthy }}</b></div>
+    <div class="kv-row"><span>Trained at</span><b>{{ metrics.trained_at }}</b></div>
+    <div class="kv-row"><span>scikit-learn</span><b>{{ metrics.sklearn_version }}</b></div>
+    {% if target_one_means_healthy %}
+    <div class="notice mt-2 small"><i class="fa fa-info-circle"></i> <b>Label note:</b> in this Kaggle version of the Cleveland dataset, <code>target = 1</code> marks the <i>healthy</i> group. Those patients are younger, with a higher max heart rate, less angina and fewer blocked vessels. The system therefore uses <code>disease = 1 − target</code>. The original version of the project had this inverted.</div>
+    {% endif %}
+  </div>
+  <div class="card">
+    <h3 class="card-title"><i class="fa fa-balance-scale"></i> Average values: healthy vs disease</h3>
+    <div class="table-wrap mt-2">
+      <table class="table">
+        <thead><tr><th>Feature</th><th>Healthy</th><th>Disease</th></tr></thead>
+        <tbody>{% for r in summary %}<tr><td>{{ r.feature }}</td><td>{{ r.healthy }}</td><td><b>{{ r.disease }}</b></td></tr>{% endfor %}</tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="notice notice-warning">The model has not been trained yet. Click <b>Re-train model</b>.</div>
+{% endif %}
+
+<div class="grid grid-2 mt-3">
+  <div class="card">
+    <h3 class="card-title"><i class="fa fa-upload"></i> Upload a new dataset</h3>
+    <p class="muted small">The CSV must contain the columns <code>age, sex, cp, trestbps, chol, fbs, restecg, thalach, exang, oldpeak, slope, ca, thal, target</code>, with the same encoding as the bundled heart.csv. It is validated, then the model retrains automatically. If training fails, the previous model is kept.</p>
+    <form method="post" enctype="multipart/form-data" novalidate data-busy="Uploading &amp; training…">
+      {% csrf_token %}
+      {% include 'partials/field.html' with field=form.name %}
+      {% include 'partials/field.html' with field=form.csv_file %}
+      <button type="submit" class="btn btn-primary"><i class="fa fa-upload"></i> Upload &amp; train</button>
+    </form>
+  </div>
+  <div class="card">
+    <h3 class="card-title"><i class="fa fa-files-o"></i> Uploaded datasets</h3>
+    <p class="muted small">The newest uploaded dataset is used for training. With none, the bundled real dataset <code>Machine_Learning/heart.csv</code> (302 UCI Cleveland patients) is used.</p>
+    {% for d in datasets %}
+      <div class="kv-row">
+        <span><b style="color:var(--ink)">{{ d.name }}</b>{% if forloop.first %} <span class="badge badge-success">active</span>{% endif %}<br><small>{{ d.rows|default:"?" }} rows · {{ d.uploaded|date:"d M Y, H:i" }}</small></span>
+        <form class="inline" method="post" action="{% url 'delete_dataset' d.id %}" data-confirm="Remove this dataset and re-train?" data-busy="Re-training…">{% csrf_token %}<button class="btn btn-danger btn-sm btn-icon"><i class="fa fa-trash-o"></i></button></form>
+      </div>
+    {% empty %}
+      <div class="kv-row"><span><b style="color:var(--ink)">heart.csv</b> <span class="badge badge-success">active</span><br><small>302 real patients from the UCI Cleveland data</small></span></div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

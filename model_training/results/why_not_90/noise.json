@@ -1,0 +1,33 @@
+{
+  "patients": 302,
+  "models": [
+    "Logistic regression",
+    "SVM (linear)",
+    "Voting SVM+NB+ID3",
+    "Random forest",
+    "Naive Bayes",
+    "kNN (15)",
+    "Extra trees"
+  ],
+  "oof_accuracy_each_model": {
+    "Logistic regression": 0.851,
+    "SVM (linear)": 0.8377,
+    "Voting SVM+NB+ID3": 0.8576,
+    "Random forest": 0.8377,
+    "Naive Bayes": 0.8311,
+    "kNN (15)": 0.8344,
+    "Extra trees": 0.8543
+  },
+  "wrong_by_all_models": 27,
+  "wrong_by_all_or_all_but_one": 34,
+  "right_by_all_models": 228,
+  "oracle_accuracy_if_any_model_right_counts": 0.9106,
+  "share_wrong_by_all": 0.0894,
+  "loo_1nn_error": 0.2517,
+  "bayes_error_lower_bound_cover_hart": 0.1476,
+  "max_accuracy_implied_by_that_bound": 0.8524,
+  "closest_10pct_pairs_with_opposite_label": 1,
+  "closest_10pct_pairs": 31,
+  "hard_patients_avg_share_neighbours_other_class": 0.785,
+  "easy_patients_avg_share_neighbours_other_class": 0.129
+}

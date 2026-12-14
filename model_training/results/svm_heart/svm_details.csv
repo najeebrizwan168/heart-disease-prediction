@@ -1,0 +1,7 @@
+kernel,setting,params_on_all_rows,support_vectors,support_vector_percent,margin_width
+linear,assignment,C=1000.0,113,37.2937,1.4245
+linear,tuned,C=1,117,38.6139,1.4517
+poly,assignment,C=1000.0,187,61.7162,
+poly,tuned,"C=0.1, degree=2",167,55.1155,
+rbf,assignment,C=1000.0,152,50.165,
+rbf,tuned,"C=1, gamma=0.01",165,54.4554,

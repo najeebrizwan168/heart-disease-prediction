@@ -1,0 +1,13 @@
+{
+  "test_correct": "50 of 61",
+  "test_accuracy": 0.8197,
+  "test_95ci_wilson": [
+    0.705,
+    0.896
+  ],
+  "one_patient_is": 0.0164,
+  "cv_fold_std": 0.0597,
+  "p_test_at_least_90_if_true_85": 0.172,
+  "p_test_at_most_82_if_true_90": 0.038,
+  "patients_needed_to_tell_85_from_90": 685
+}

@@ -1,0 +1,35 @@
+{% extends 'base_app.html' %}
+{% block title %}Patients{% endblock %}
+{% block page_title %}{% if role == 'doctor' %}My Patients{% else %}Patients{% endif %}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>{% if role == 'doctor' %}Patients in your city{% else %}Registered patients{% endif %}</h1><p>{{ patient|length }} patient{{ patient|length|pluralize }}</p></div>
+</div>
+<div class="card">
+  <div class="table-tools">
+    <div class="input-icon table-search"><i class="fa fa-search"></i><input class="form-input" placeholder="Search patients…" data-table-search="#patients"></div>
+  </div>
+  <div class="table-wrap">
+    <table class="table" id="patients">
+      <thead><tr><th data-sort>#</th><th data-sort>Patient</th><th data-sort>Contact</th><th data-sort>City</th><th data-sort>Date of birth</th><th data-sort>Predictions</th>{% if role == 'admin' %}<th class="text-right">Action</th>{% endif %}</tr></thead>
+      <tbody>
+      {% for i in patient %}
+        <tr data-row>
+          <td>{{ forloop.counter }}</td>
+          <td><div class="person">{% include 'partials/avatar.html' with u=i.user img=i.image %}<div><strong>{{ i.full_name }}</strong><span>@{{ i.user.username }} · {{ i.user.email|default:"no email" }}</span></div></div></td>
+          <td class="nowrap">{{ i.contact }}</td>
+          <td>{{ i.address }}</td>
+          <td class="nowrap" data-value="{{ i.dob|date:'Ymd' }}">{{ i.dob|date:"d M Y" }}</td>
+          <td><span class="badge badge-info">{{ i.n_pred }}</span></td>
+          {% if role == 'admin' %}
+          <td><div class="actions"><form class="inline" method="post" action="{% url 'delete_patient' i.id %}" data-confirm="Delete patient {{ i.full_name }} and all of their data?">{% csrf_token %}<button class="btn btn-danger btn-sm"><i class="fa fa-trash-o"></i> Delete</button></form></div></td>
+          {% endif %}
+        </tr>
+      {% empty %}
+        <tr><td colspan="8"><div class="empty"><i class="fa fa-users"></i>No patients found.</div></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

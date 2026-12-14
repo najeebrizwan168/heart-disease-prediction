@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block layout %}
+{% with url=request.resolver_match.url_name %}
+<header class="topnav">
+  <div class="container">
+    <a class="brand" href="{% url 'home' %}">
+      <span class="brand-mark"><i class="fa fa-heartbeat"></i></span>
+      <span>{{ SITE_SHORT_NAME }}<small>AI Heart Disease Prediction</small></span>
+    </a>
+    <button class="nav-toggle" aria-label="Menu"><i class="fa fa-bars"></i></button>
+    <nav class="nav-links">
+      <a href="{% url 'home' %}" class="{% if url == 'home' %}active{% endif %}">Home</a>
+      <a href="{% url 'about' %}" class="{% if url == 'about' %}active{% endif %}">About</a>
+      <a href="{% url 'contact' %}" class="{% if url == 'contact' %}active{% endif %}">Contact</a>
+      {% if user_role %}
+        <a href="{% url 'dashboard' %}" class="btn btn-primary"><i class="fa fa-th-large"></i> My Dashboard</a>
+      {% else %}
+        <div class="dropdown">
+          <a href="#" class="btn btn-ghost" data-dropdown><i class="fa fa-sign-in"></i> Login <i class="fa fa-angle-down"></i></a>
+          <div class="dropdown-menu">
+            <a href="{% url 'login' %}"><i class="fa fa-user"></i> Patient / Doctor</a>
+            <a href="{% url 'login_admin' %}"><i class="fa fa-shield"></i> Administrator</a>
+          </div>
+        </div>
+        <a href="{% url 'signup' %}" class="btn btn-primary">Get Started</a>
+      {% endif %}
+    </nav>
+  </div>
+</header>
+{% endwith %}
+
+<main>{% block content %}{% endblock %}</main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="{% url 'home' %}">
+          <span class="brand-mark"><i class="fa fa-heartbeat"></i></span>
+          <span>{{ SITE_SHORT_NAME }}</span>
+        </a>
+        <p class="mt-2">{{ SITE_NAME }}: an {{ PROJECT_TYPE }} that uses machine learning to estimate heart-disease risk from 13 clinical parameters.</p>
+      </div>
+      <div>
+        <h5>Explore</h5>
+        <ul>
+          <li><a href="{% url 'home' %}">Home</a></li>
+          <li><a href="{% url 'about' %}">About the project</a></li>
+          <li><a href="{% url 'contact' %}">Contact us</a></li>
+          <li><a href="{% url 'signup' %}">Create an account</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>Project team</h5>
+        <ul>
+          {% for d in DEVELOPERS %}<li><i class="fa fa-code"></i> {{ d }}</li>{% endfor %}
+          <li><i class="fa fa-graduation-cap"></i> Supervisor: {{ SUPERVISOR }}</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; {% now "Y" %} {{ SITE_NAME }} · {{ PROJECT_TYPE }}</span>
+      <span>Developed by <strong>{{ DEVELOPERS|join:", " }}</strong> · Supervised by <strong>{{ SUPERVISOR }}</strong></span>
+    </div>
+  </div>
+</footer>
+{% endblock %}

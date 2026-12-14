@@ -1,0 +1,35 @@
+{% extends 'base_app.html' %}
+{% block title %}{% if doctor %}Edit doctor{% else %}Add doctor{% endif %}{% endblock %}
+{% block page_title %}{% if doctor %}Edit Doctor{% else %}Add Doctor{% endif %}{% endblock %}
+{% block content %}
+<div class="card" style="max-width:860px">
+  <div class="card-header">
+    <h3 class="card-title"><i class="fa fa-user-md"></i> {% if doctor %}Edit Dr. {{ doctor.full_name }}{% else %}Register a new doctor{% endif %}</h3>
+    {% if doctor %}{% include 'partials/avatar.html' with u=doctor.user img=doctor.image size='lg' %}{% endif %}
+  </div>
+  {% if not doctor %}<p class="muted">Doctors added by the admin are approved automatically.</p>{% endif %}
+  <form method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+    <div class="fieldset-title">Personal details</div>
+    <div class="form-grid">
+      {% include 'partials/field.html' with field=form.first_name %}
+      {% include 'partials/field.html' with field=form.last_name %}
+      {% include 'partials/field.html' with field=form.email icon='fa-envelope' %}
+      {% include 'partials/field.html' with field=form.contact icon='fa-phone' %}
+      {% include 'partials/field.html' with field=form.address icon='fa-map-marker' %}
+      {% include 'partials/field.html' with field=form.category icon='fa-stethoscope' %}
+      {% include 'partials/field.html' with field=form.dob %}
+      {% include 'partials/field.html' with field=form.image %}
+    </div>
+    {% if form.username %}
+    <div class="fieldset-title">Login details</div>
+    <div class="form-grid">
+      {% include 'partials/field.html' with field=form.username icon='fa-user' %}
+      {% include 'partials/field.html' with field=form.password icon='fa-lock' %}
+    </div>
+    {% endif %}
+    <button type="submit" class="btn btn-primary"><i class="fa fa-check"></i> {% if doctor %}Save changes{% else %}Add doctor{% endif %}</button>
+    <a href="{% url 'view_doctor' %}" class="btn btn-ghost">Cancel</a>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{
+  "duplicated_set_test_rows": 205,
+  "duplicated_set_test_rows_also_in_train": 187,
+  "duplicate_leak": [
+    {
+      "model": "Random forest",
+      "duplicated 1,025-row data, random split": 0.9902439024390244,
+      "real 302 patients, clean split": 0.8032786885245902
+    },
+    {
+      "model": "Decision tree (ID3 entropy)",
+      "duplicated 1,025-row data, random split": 0.9707317073170731,
+      "real 302 patients, clean split": 0.7540983606557377
+    },
+    {
+      "model": "kNN (1)",
+      "duplicated 1,025-row data, random split": 0.975609756097561,
+      "real 302 patients, clean split": 0.7540983606557377
+    }
+  ],
+  "rf_seed_picking": {
+    "average_test": 0.802,
+    "best_of_200_seeds": 0.8361
+  },
+  "svm_test_set_tuning": {
+    "settings_tried": 60,
+    "median": 0.7705,
+    "best_reported": 0.8197
+  },
+  "logistic_regression_200_random_splits": {
+    "mean": 0.8488,
+    "min": 0.7377,
+    "max": 0.9344,
+    "share_of_splits_at_or_above_90": 0.125
+  }
+}

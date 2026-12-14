@@ -1,0 +1,65 @@
+{% extends 'base_app.html' %}
+{% load health_extras %}
+{% block title %}Patient dashboard{% endblock %}
+{% block page_title %}Patient Dashboard{% endblock %}
+{% block content %}
+<div class="welcome">
+  <div>
+    <h2>Hello, {{ request.user.first_name|default:request.user.username }} 👋</h2>
+    <p>Check your heart health with our AI model. It takes less than a minute.</p>
+  </div>
+  <a href="{% url 'add_heartdetail' %}" class="btn btn-primary btn-lg"><i class="fa fa-heartbeat"></i> New AI prediction</a>
+</div>
+
+<div class="grid grid-4 mb-3">
+  <a class="stat" href="{% url 'view_search_pat' %}"><span class="stat-icon tone-blue"><i class="fa fa-history"></i></span><div><div class="stat-value">{{ total }}</div><div class="stat-label">Total checks</div></div></a>
+  <a class="stat" href="{% url 'view_search_pat' %}"><span class="stat-icon tone-rose"><i class="fa fa-exclamation-triangle"></i></span><div><div class="stat-value">{{ risky }}</div><div class="stat-label">Risk detected</div></div></a>
+  <div class="stat"><span class="stat-icon {% if latest.has_disease %}tone-rose{% else %}tone-green{% endif %}"><i class="fa fa-heart"></i></span><div><div class="stat-value">{% if latest %}{{ latest.risk_percent|default:"—" }}{% if latest.risk_percent is not None %}%{% endif %}{% else %}—{% endif %}</div><div class="stat-label">Latest risk probability</div></div></div>
+  <a class="stat" href="{% url 'search_doctor' %}"><span class="stat-icon tone-violet"><i class="fa fa-user-md"></i></span><div><div class="stat-value">{{ doctors }}</div><div class="stat-label">Verified doctors</div></div></a>
+</div>
+
+<div class="grid grid-main">
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title"><i class="fa fa-history"></i> Recent predictions</h3>
+      <a href="{% url 'view_search_pat' %}" class="btn btn-outline btn-sm">View all</a>
+    </div>
+    {% if recent %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Date</th><th>Result</th><th>Risk</th><th></th></tr></thead>
+        <tbody>
+        {% for r in recent %}
+          <tr>
+            <td>{{ r.created|date:"d M Y, H:i" }}</td>
+            <td>{% if r.has_disease %}<span class="badge badge-danger"><i class="fa fa-exclamation-circle"></i> Risk</span>{% else %}<span class="badge badge-success"><i class="fa fa-check"></i> Healthy</span>{% endif %}</td>
+            <td style="min-width:140px">{% if r.risk_percent is not None %}<div class="flex items-center gap-1"><div class="bar {% if not r.has_disease %}green{% endif %}" style="flex:1"><i style="width:{{ r.risk_percent }}%"></i></div><small>{{ r.risk_percent }}%</small></div>{% else %}—{% endif %}</td>
+            <td class="text-right"><a href="{% url 'prediction_result' r.pk %}" class="btn btn-ghost btn-sm">Details <i class="fa fa-angle-right"></i></a></td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty"><i class="fa fa-heartbeat"></i>No predictions yet.<br><a href="{% url 'add_heartdetail' %}" class="btn btn-primary mt-2">Run your first check</a></div>
+    {% endif %}
+  </div>
+  <div>
+    <div class="card">
+      <h3 class="card-title"><i class="fa fa-lightbulb-o"></i> Heart-healthy tips</h3>
+      <ul class="factor-list" style="--x:0">
+        <li style="background:var(--success-50);color:#064e3b"><i class="fa fa-check" style="color:var(--success)"></i> Aim for 150 minutes of moderate exercise every week.</li>
+        <li style="background:var(--success-50);color:#064e3b"><i class="fa fa-check" style="color:var(--success)"></i> Keep blood pressure below 120/80 mm Hg.</li>
+        <li style="background:var(--success-50);color:#064e3b"><i class="fa fa-check" style="color:var(--success)"></i> Keep total cholesterol under 200 mg/dl.</li>
+        <li style="background:var(--success-50);color:#064e3b"><i class="fa fa-check" style="color:var(--success)"></i> Avoid smoking, and limit salt and sugar.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 class="card-title"><i class="fa fa-user"></i> My details</h3>
+      <div class="kv-row"><span>City</span><b>{{ patient.address }}</b></div>
+      <div class="kv-row"><span>Contact</span><b>{{ patient.contact }}</b></div>
+      <a href="{% url 'profile_doctor' %}" class="btn btn-outline btn-sm mt-1">View profile</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

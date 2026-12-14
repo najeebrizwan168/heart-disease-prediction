@@ -1,0 +1,14 @@
+feature,weight
+thal,-0.5297
+ca,-0.5205
+oldpeak,-0.5152
+sex,-0.487
+exang,-0.2851
+trestbps,-0.2812
+chol,-0.093
+age,0.0491
+fbs,0.0611
+restecg,0.0729
+slope,0.2657
+thalach,0.333
+cp,0.6943

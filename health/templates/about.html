@@ -1,0 +1,62 @@
+{% extends 'base_public.html' %}
+{% load health_extras %}
+{% block title %}About{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <span class="eyebrow"><i class="fa fa-microchip"></i> {{ PROJECT_TYPE }}</span>
+    <h1>About the project</h1>
+    <p>{{ SITE_NAME }}: using artificial intelligence to detect heart disease risk early, when treatment is most effective and affordable.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="grid grid-main">
+      <div class="card">
+        <h3>Abstract</h3>
+        <p>Heart disease is one of the leading causes of death worldwide, and its treatment is often costly. If the risk can be predicted in the early stages, it becomes much easier to treat. This project applies <b>Machine Learning</b>, a branch of Artificial Intelligence, to historical clinical data. It discovers hidden patterns and predicts the likelihood of heart disease from a patient's profile: age, sex, blood pressure, cholesterol, blood sugar, ECG results and more.</p>
+        <h3 class="mt-3">How the AI works</h3>
+        <p>The model is trained on the real patients of the well-known <b>UCI Cleveland Heart Disease</b> dataset (302 patients, 13 clinical attributes). It combines three machine-learning methods from our course assignments: a <b>Support Vector Machine</b>, <b>Naive Bayes</b> and <b>ID3 decision trees</b> (200 trees that split by information gain). Each method estimates the probability of heart disease, and the model averages the three (soft voting). Each method is also scored on its own with <b>repeated stratified 5-fold cross-validation</b>. The combined model's performance is then measured honestly on a separate hold-out test set of patients it never saw, using a confusion matrix, accuracy, precision, recall, F1-score and ROC-AUC.</p>
+        {% if metrics %}
+        <div class="grid grid-4 mt-2">
+          <div class="metric"><b>{{ metrics.accuracy|pct }}</b><span>Accuracy</span></div>
+          <div class="metric"><b>{{ metrics.precision|pct }}</b><span>Precision</span></div>
+          <div class="metric"><b>{{ metrics.recall|pct }}</b><span>Recall</span></div>
+          <div class="metric"><b>{{ metrics.roc_auc|floatformat:3 }}</b><span>ROC-AUC</span></div>
+        </div>
+        <p class="muted small mt-1">Current model: <b>{{ metrics.model_name }}</b>. Cross-validation accuracy {{ metrics.cv_mean|pct }} ± {{ metrics.cv_std|pct }}.</p>
+        {% endif %}
+        <h3 class="mt-3">Modules</h3>
+        <div class="grid grid-3">
+          <div><h4><i class="fa fa-user" style="color:var(--primary)"></i> Patient</h4><p class="muted small">Register and log in, run AI predictions, view history, see risk factors, find doctors, send feedback, manage profile.</p></div>
+          <div><h4><i class="fa fa-user-md" style="color:var(--primary)"></i> Doctor</h4><p class="muted small">Account approved by the admin. Views patients and their predictions in the same city, and exports reports.</p></div>
+          <div><h4><i class="fa fa-shield" style="color:var(--primary)"></i> Admin</h4><p class="muted small">Manages doctors and patients, reviews feedback and messages, uploads datasets, retrains and evaluates the AI model.</p></div>
+        </div>
+        <div class="notice notice-warning mt-2"><i class="fa fa-info-circle"></i> This system is an educational AI project. It supports, but does not replace, diagnosis by a qualified medical professional.</div>
+      </div>
+      <div>
+        <div class="card">
+          <h3>Project team</h3>
+          <p class="muted small">{{ PROJECT_TYPE }}</p>
+          {% for d in DEVELOPERS %}
+          <div class="person mb-2"><span class="avatar">{{ d|initials }}</span><div><strong>{{ d }}</strong><span>Developer</span></div></div>
+          {% endfor %}
+          <hr>
+          <div class="person"><span class="avatar" style="background:linear-gradient(135deg,#0f172a,#475569)"><i class="fa fa-graduation-cap"></i></span><div><strong>{{ SUPERVISOR }}</strong><span>Project Supervisor</span></div></div>
+        </div>
+        <div class="card">
+          <h3>Technology</h3>
+          <div class="flex wrap gap-1">
+            <span class="badge badge-info">Python</span><span class="badge badge-info">Django</span>
+            <span class="badge badge-danger">scikit-learn</span><span class="badge badge-danger">pandas</span>
+            <span class="badge badge-danger">NumPy</span><span class="badge badge-warning">SQLite</span>
+            <span class="badge badge-success">HTML5</span><span class="badge badge-success">CSS3</span>
+            <span class="badge badge-success">JavaScript</span><span class="badge badge-muted">Django REST framework</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

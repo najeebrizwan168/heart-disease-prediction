@@ -1,0 +1,63 @@
+{
+  "SVM": {
+    "svm__C": 1,
+    "svm__kernel": "linear"
+  },
+  "Naive Bayes": {
+    "nb__var_smoothing": 1e-06
+  },
+  "ID3 (entropy tree)": {
+    "id3__max_depth": 5,
+    "id3__min_samples_leaf": 10
+  },
+  "ID3 (from scratch)": {
+    "max_depth": 3,
+    "min_samples_split": 10,
+    "n_bins": 2
+  },
+  "ID3 bagged (200 entropy trees)": {
+    "bag__estimator__max_depth": 5,
+    "bag__estimator__min_samples_leaf": 5,
+    "bag__max_features": 0.5
+  },
+  "Soft voting (SVM+NB+ID3)": {
+    "svm": {
+      "svm__C": 1,
+      "svm__kernel": "linear"
+    },
+    "nb": {
+      "nb__var_smoothing": 1e-06
+    },
+    "id3": {
+      "id3__max_depth": 5,
+      "id3__min_samples_leaf": 10
+    }
+  },
+  "Soft voting (SVM+NB+bagged ID3)": {
+    "svm": {
+      "svm__C": 1,
+      "svm__kernel": "linear"
+    },
+    "nb": {
+      "nb__var_smoothing": 1e-06
+    },
+    "id3": {
+      "bag__estimator__max_depth": 5,
+      "bag__estimator__min_samples_leaf": 5,
+      "bag__max_features": 0.5
+    }
+  },
+  "Stacking (SVM+NB+ID3)": {
+    "svm": {
+      "svm__C": 1,
+      "svm__kernel": "linear"
+    },
+    "nb": {
+      "nb__var_smoothing": 1e-06
+    },
+    "id3": {
+      "id3__max_depth": 5,
+      "id3__min_samples_leaf": 10
+    }
+  }
+}

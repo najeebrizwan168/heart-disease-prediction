@@ -1,0 +1,69 @@
+{% extends 'base_app.html' %}
+{% block title %}New prediction{% endblock %}
+{% block page_title %}New AI Prediction{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Heart disease risk check</h1>
+    <p>Enter the values from your latest medical reports. Fields marked <span style="color:var(--primary)">*</span> are required.</p>
+  </div>
+  <div class="flex gap-1 wrap no-print">
+    <button type="button" class="btn btn-outline btn-sm" data-fill='{"age":41,"sex":0,"cp":1,"trestbps":126,"chol":198,"fbs":0,"restecg":1,"thalach":172,"exang":0,"oldpeak":0,"slope":2,"ca":0,"thal":2}'><i class="fa fa-magic"></i> Sample: low risk</button>
+    <button type="button" class="btn btn-outline btn-sm" data-fill='{"age":63,"sex":1,"cp":0,"trestbps":150,"chol":286,"fbs":1,"restecg":0,"thalach":108,"exang":1,"oldpeak":2.6,"slope":1,"ca":2,"thal":3}'><i class="fa fa-magic"></i> Sample: high risk</button>
+  </div>
+</div>
+
+<form method="post" novalidate data-busy="Analysing…">
+  {% csrf_token %}
+  <div class="grid grid-main">
+    <div>
+      <div class="card">
+        <div class="fieldset-title mt-0"><i class="fa fa-user"></i> Personal information</div>
+        <div class="form-grid">
+          {% include 'partials/field.html' with field=form.age %}
+          {% include 'partials/field.html' with field=form.sex %}
+        </div>
+        <div class="fieldset-title"><i class="fa fa-stethoscope"></i> Symptoms</div>
+        <div class="form-grid">
+          {% include 'partials/field.html' with field=form.cp %}
+          {% include 'partials/field.html' with field=form.exang %}
+        </div>
+        <div class="fieldset-title"><i class="fa fa-tint"></i> Vital signs &amp; blood tests</div>
+        <div class="form-grid">
+          {% include 'partials/field.html' with field=form.trestbps %}
+          {% include 'partials/field.html' with field=form.chol %}
+          {% include 'partials/field.html' with field=form.thalach %}
+          {% include 'partials/field.html' with field=form.fbs %}
+        </div>
+        <div class="fieldset-title"><i class="fa fa-heartbeat"></i> ECG &amp; cardiac tests</div>
+        <div class="form-grid">
+          {% include 'partials/field.html' with field=form.restecg %}
+          {% include 'partials/field.html' with field=form.oldpeak %}
+          {% include 'partials/field.html' with field=form.slope %}
+          {% include 'partials/field.html' with field=form.ca %}
+          {% include 'partials/field.html' with field=form.thal extra_class='span-2' %}
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg"><i class="fa fa-microchip"></i> Analyse with AI</button>
+        <button type="reset" class="btn btn-ghost">Clear</button>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h3 class="card-title"><i class="fa fa-info-circle"></i> Field guide</h3>
+        <div class="kv-row"><span>Resting BP</span><b>normal ≈ 120 mm Hg</b></div>
+        <div class="kv-row"><span>Cholesterol</span><b>desirable &lt; 200 mg/dl</b></div>
+        <div class="kv-row"><span>Max heart rate</span><b>≈ 220 − age</b></div>
+        <div class="kv-row"><span>Oldpeak</span><b>ST depression in exercise ECG</b></div>
+        <div class="kv-row"><span>Vessels (ca)</span><b>from fluoroscopy</b></div>
+        <div class="kv-row"><span>Thalassemia</span><b>thallium stress test</b></div>
+        <p class="muted small mt-2 mb-0">If you don't know a value, ask your doctor or check your ECG / stress test report. Use the sample buttons to try the system.</p>
+      </div>
+      <div class="card">
+        <h3 class="card-title"><i class="fa fa-microchip"></i> About the AI model</h3>
+        <p class="muted small mb-0">Your values are analysed by a machine-learning model trained on 302 real patients from the UCI Cleveland heart dataset (SVM, Naive Bayes and ID3 combined). It returns a <b>probability</b> of heart disease, plus the clinical risk factors found in your data.</p>
+      </div>
+      <div class="notice notice-warning small"><i class="fa fa-exclamation-triangle"></i> This is an AI-based estimate for educational purposes. It is not a medical diagnosis.</div>
+    </div>
+  </div>
+</form>
+{% endblock %}

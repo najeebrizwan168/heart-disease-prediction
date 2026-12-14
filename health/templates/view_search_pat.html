@@ -1,0 +1,58 @@
+{% extends 'base_app.html' %}
+{% block title %}Prediction history{% endblock %}
+{% block page_title %}{% if role == 'patient' %}My Prediction History{% else %}Prediction Logs{% endif %}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{% if role == 'patient' %}My prediction history{% elif role == 'doctor' %}Predictions of patients in your city{% else %}All prediction logs{% endif %}</h1>
+    <p>{{ data|length }} record{{ data|length|pluralize }}</p>
+  </div>
+  <div class="flex gap-1">
+    {% if role != 'patient' %}<a href="{% url 'export_searches' %}" class="btn btn-outline"><i class="fa fa-download"></i> Export CSV</a>{% endif %}
+    {% if role == 'patient' %}<a href="{% url 'add_heartdetail' %}" class="btn btn-primary"><i class="fa fa-plus"></i> New prediction</a>{% endif %}
+  </div>
+</div>
+<div class="card">
+  <div class="table-tools">
+    <div class="input-icon table-search"><i class="fa fa-search"></i><input class="form-input" placeholder="Search…" data-table-search="#logs"></div>
+  </div>
+  <div class="table-wrap">
+    <table class="table" id="logs">
+      <thead>
+        <tr>
+          <th data-sort>#</th>
+          <th data-sort>Date</th>
+          {% if role != 'patient' %}<th data-sort>Patient</th><th data-sort>City</th>{% endif %}
+          <th data-sort>Result</th>
+          <th data-sort>Risk probability</th>
+          <th class="text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for i in data %}
+        <tr data-row>
+          <td>{{ i.id }}</td>
+          <td data-value="{{ i.created|date:'U' }}" class="nowrap">{{ i.created|date:"d M Y, H:i" }}</td>
+          {% if role != 'patient' %}
+          <td><div class="person">{% include 'partials/avatar.html' with u=i.patient.user img=i.patient.image %}<div><strong>{{ i.patient.full_name }}</strong><span>@{{ i.patient.user.username }}</span></div></div></td>
+          <td>{{ i.patient.address }}</td>
+          {% endif %}
+          <td>{% if i.has_disease %}<span class="badge badge-danger"><i class="fa fa-exclamation-circle"></i> Risk</span>{% else %}<span class="badge badge-success"><i class="fa fa-check"></i> Healthy</span>{% endif %}</td>
+          <td data-value="{{ i.risk_percent|default:0|stringformat:'s' }}" style="min-width:150px">{% if i.risk_percent is not None %}<div class="flex items-center gap-1"><div class="bar {% if not i.has_disease %}green{% endif %}" style="flex:1"><i style="width:{{ i.risk_percent|stringformat:'s' }}%"></i></div><small>{{ i.risk_percent }}%</small></div>{% else %}<span class="muted">—</span>{% endif %}</td>
+          <td>
+            <div class="actions">
+              <a href="{% url 'prediction_result' i.pk %}" class="btn btn-outline btn-sm"><i class="fa fa-eye"></i> View</a>
+              {% if role != 'doctor' %}
+              <form class="inline" method="post" action="{% url 'delete_searched' i.id %}" data-confirm="Delete this prediction record?">{% csrf_token %}<button class="btn btn-danger btn-sm btn-icon" title="Delete"><i class="fa fa-trash-o"></i></button></form>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="7"><div class="empty"><i class="fa fa-history"></i>No predictions found.</div></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

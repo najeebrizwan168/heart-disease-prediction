@@ -1,0 +1,87 @@
+{
+  "permutation_importance_accuracy_drop": {
+    "ca": 0.0528,
+    "thal": 0.0462,
+    "cp": 0.0339,
+    "exang": 0.0228,
+    "thalach": 0.0225,
+    "sex": 0.0218,
+    "oldpeak": 0.0202,
+    "restecg": 0.0122,
+    "slope": 0.0101,
+    "trestbps": 0.01,
+    "chol": 0.005,
+    "age": -0.0013,
+    "fbs": -0.0017
+  },
+  "top_k_features_cv_accuracy": [
+    {
+      "features": 1,
+      "used": "ca",
+      "cv_accuracy": 0.7384
+    },
+    {
+      "features": 2,
+      "used": "ca, thal",
+      "cv_accuracy": 0.7715
+    },
+    {
+      "features": 3,
+      "used": "ca, thal, cp",
+      "cv_accuracy": 0.8469
+    },
+    {
+      "features": 4,
+      "used": "ca, thal, cp, exang",
+      "cv_accuracy": 0.8483
+    },
+    {
+      "features": 5,
+      "used": "ca, thal, cp, exang, thalach",
+      "cv_accuracy": 0.8376
+    },
+    {
+      "features": 6,
+      "used": "ca, thal, cp, exang, thalach, sex",
+      "cv_accuracy": 0.8377
+    },
+    {
+      "features": 7,
+      "used": "ca, thal, cp, exang, thalach, sex, oldpeak",
+      "cv_accuracy": 0.8489
+    },
+    {
+      "features": 8,
+      "used": "ca, thal, cp, exang, thalach, sex, oldpeak, restecg",
+      "cv_accuracy": 0.8516
+    },
+    {
+      "features": 9,
+      "used": "ca, thal, cp, exang, thalach, sex, oldpeak, restecg, slope",
+      "cv_accuracy": 0.8469
+    },
+    {
+      "features": 10,
+      "used": "ca, thal, cp, exang, thalach, sex, oldpeak, restecg, slope, trestbps",
+      "cv_accuracy": 0.8542
+    },
+    {
+      "features": 11,
+      "used": "ca, thal, cp, exang, thalach, sex, oldpeak, restecg, slope, trestbps, chol",
+      "cv_accuracy": 0.8582
+    },
+    {
+      "features": 12,
+      "used": "ca, thal, cp, exang, thalach, sex, oldpeak, restecg, slope, trestbps, chol, age",
+      "cv_accuracy": 0.8555
+    },
+    {
+      "features": 13,
+      "used": "ca, thal, cp, exang, thalach, sex, oldpeak, restecg, slope, trestbps, chol, age, fbs",
+      "cv_accuracy": 0.8542
+    }
+  ],
+  "rows_with_invalid_ca_or_thal": 6,
+  "cv_accuracy_all_rows": 0.8542,
+  "cv_accuracy_without_invalid_rows": 0.8527
+}

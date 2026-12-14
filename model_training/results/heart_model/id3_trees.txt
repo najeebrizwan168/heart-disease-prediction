@@ -1,0 +1,88 @@
+scikit-learn entropy tree (trained on the 80% split)
+|--- cp <= 0.50
+|   |--- oldpeak <= 0.70
+|   |   |--- ca <= 0.50
+|   |   |   |--- slope <= 1.50
+|   |   |   |   |--- class: 0
+|   |   |   |--- slope >  1.50
+|   |   |   |   |--- class: 1
+|   |   |--- ca >  0.50
+|   |   |   |--- class: 0
+|   |--- oldpeak >  0.70
+|   |   |--- thal <= 2.50
+|   |   |   |--- ca <= 0.50
+|   |   |   |   |--- class: 1
+|   |   |   |--- ca >  0.50
+|   |   |   |   |--- class: 0
+|   |   |--- thal >  2.50
+|   |   |   |--- class: 0
+|--- cp >  0.50
+|   |--- thal <= 2.50
+|   |   |--- age <= 55.50
+|   |   |   |--- thalach <= 153.50
+|   |   |   |   |--- class: 1
+|   |   |   |--- thalach >  153.50
+|   |   |   |   |--- class: 1
+|   |   |--- age >  55.50
+|   |   |   |--- sex <= 0.50
+|   |   |   |   |--- class: 1
+|   |   |   |--- sex >  0.50
+|   |   |   |   |--- class: 1
+|   |--- thal >  2.50
+|   |   |--- oldpeak <= 0.90
+|   |   |   |--- class: 1
+|   |   |--- oldpeak >  0.90
+|   |   |   |--- class: 0
+
+
+From-scratch ID3 (trained on the 80% split; continuous columns in 2 quantile bins)
+thal = 0
+    -> class 1 (p=1.00)
+thal = 1
+    ca = 0
+        -> class 1 (p=0.60)
+    ca = 1
+        -> class 0 (p=1.00)
+    ca = 2
+        -> class 0 (p=1.00)
+    ca = 3
+        -> class 0 (p=1.00)
+thal = 2
+    cp = 0
+        ca = 0
+            -> class 1 (p=0.78)
+        ca = 1
+            -> class 0 (p=0.88)
+        ca = 2
+            -> class 0 (p=0.50)
+        ca = 3
+            -> class 0 (p=1.00)
+    cp = 1
+        age = bin 0
+            -> class 1 (p=1.00)
+        age = bin 1
+            -> class 1 (p=0.73)
+    cp = 2
+        sex = 0
+            -> class 1 (p=1.00)
+        sex = 1
+            -> class 1 (p=0.88)
+    cp = 3
+        -> class 1 (p=0.78)
+thal = 3
+    cp = 0
+        oldpeak = bin 0
+            -> class 0 (p=0.65)
+        oldpeak = bin 1
+            -> class 0 (p=1.00)
+    cp = 1
+        -> class 0 (p=0.50)
+    cp = 2
+        slope = 0
+            -> class 1 (p=1.00)
+        slope = 1
+            -> class 0 (p=0.78)
+        slope = 2
+            -> class 1 (p=0.86)
+    cp = 3
+        -> class 1 (p=0.67)

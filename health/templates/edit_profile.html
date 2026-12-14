@@ -1,0 +1,25 @@
+{% extends 'base_app.html' %}
+{% block title %}Edit profile{% endblock %}
+{% block page_title %}Edit Profile{% endblock %}
+{% block content %}
+<div class="card" style="max-width:860px">
+  <div class="card-header">
+    <h3 class="card-title"><i class="fa fa-pencil"></i> Update my details</h3>
+    {% include 'partials/avatar.html' with u=pro.user img=pro.image size='lg' %}
+  </div>
+  <form method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+    <div class="form-grid">
+      {% include 'partials/field.html' with field=form.first_name %}
+      {% include 'partials/field.html' with field=form.last_name %}
+      {% include 'partials/field.html' with field=form.email icon='fa-envelope' %}
+      {% include 'partials/field.html' with field=form.contact icon='fa-phone' %}
+      {% include 'partials/field.html' with field=form.address icon='fa-map-marker' %}
+      {% if form.category %}{% include 'partials/field.html' with field=form.category icon='fa-stethoscope' %}{% endif %}
+      {% include 'partials/field.html' with field=form.image extra_class='span-2' %}
+    </div>
+    <button type="submit" class="btn btn-primary"><i class="fa fa-check"></i> Save changes</button>
+    <a href="{% url 'profile_doctor' %}" class="btn btn-ghost">Cancel</a>
+  </form>
+</div>
+{% endblock %}

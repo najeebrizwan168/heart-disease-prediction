@@ -1,0 +1,43 @@
+{% extends 'base_app.html' %}
+{% block title %}Doctor dashboard{% endblock %}
+{% block page_title %}Doctor Dashboard{% endblock %}
+{% block content %}
+<div class="welcome">
+  <div>
+    <h2>Welcome, Dr. {{ doc.full_name }}</h2>
+    <p>{{ doc.category|default:"Doctor" }} · {{ doc.address }}. Here are the AI predictions of patients in your city.</p>
+  </div>
+  <a href="{% url 'view_search_pat' %}" class="btn btn-primary btn-lg"><i class="fa fa-history"></i> All predictions</a>
+</div>
+<div class="grid grid-3 mb-3">
+  <a class="stat" href="{% url 'view_patient' %}"><span class="stat-icon tone-blue"><i class="fa fa-users"></i></span><div><div class="stat-value">{{ patients }}</div><div class="stat-label">Patients in {{ doc.address }}</div></div></a>
+  <a class="stat" href="{% url 'view_search_pat' %}"><span class="stat-icon tone-violet"><i class="fa fa-microchip"></i></span><div><div class="stat-value">{{ total }}</div><div class="stat-label">AI predictions</div></div></a>
+  <a class="stat" href="{% url 'view_search_pat' %}"><span class="stat-icon tone-rose"><i class="fa fa-exclamation-triangle"></i></span><div><div class="stat-value">{{ risky }}</div><div class="stat-label">High-risk results</div></div></a>
+</div>
+<div class="card">
+  <div class="card-header">
+    <h3 class="card-title"><i class="fa fa-clock-o"></i> Latest patient predictions</h3>
+    <a href="{% url 'export_searches' %}" class="btn btn-outline btn-sm"><i class="fa fa-download"></i> Export CSV</a>
+  </div>
+  {% if recent %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>Patient</th><th>Date</th><th>Result</th><th>Risk</th><th></th></tr></thead>
+      <tbody>
+      {% for r in recent %}
+        <tr>
+          <td><div class="person">{% include 'partials/avatar.html' with u=r.patient.user img=r.patient.image %}<div><strong>{{ r.patient.full_name }}</strong><span>{{ r.patient.contact }}</span></div></div></td>
+          <td class="nowrap">{{ r.created|date:"d M Y, H:i" }}</td>
+          <td>{% if r.has_disease %}<span class="badge badge-danger">Risk</span>{% else %}<span class="badge badge-success">Healthy</span>{% endif %}</td>
+          <td>{% if r.risk_percent is not None %}{{ r.risk_percent }}%{% else %}—{% endif %}</td>
+          <td class="text-right"><a href="{% url 'prediction_result' r.pk %}" class="btn btn-ghost btn-sm">Open <i class="fa fa-angle-right"></i></a></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty"><i class="fa fa-users"></i>No patient in {{ doc.address }} has run a prediction yet.</div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends 'base_public.html' %}
+{% block title %}Register{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:820px">
+    <div class="card" style="padding:2.25rem">
+      <div class="text-center mb-3">
+        <span class="brand-mark" style="margin:0 auto 1rem;width:52px;height:52px;font-size:1.4rem"><i class="fa fa-heartbeat"></i></span>
+        <h1 style="font-size:1.75rem">Create your account</h1>
+        <p class="muted mb-0">Join as a patient to check your heart, or as a doctor (requires admin approval).</p>
+      </div>
+      {% if form.non_field_errors %}<div class="notice notice-danger mb-2">{{ form.non_field_errors }}</div>{% endif %}
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        <div class="form-group">
+          <label>I am a</label>
+          <div class="role-picker">
+            {% for radio in form.role %}
+            <label class="role-option">{{ radio.tag }}<span><i class="fa {% if radio.choice_label == 'Doctor' %}fa-user-md{% else %}fa-user{% endif %}"></i> {{ radio.choice_label }}</span></label>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="fieldset-title">Personal details</div>
+        <div class="form-grid">
+          {% include 'partials/field.html' with field=form.first_name %}
+          {% include 'partials/field.html' with field=form.last_name %}
+          {% include 'partials/field.html' with field=form.email icon='fa-envelope' %}
+          {% include 'partials/field.html' with field=form.contact icon='fa-phone' %}
+          {% include 'partials/field.html' with field=form.dob %}
+          {% include 'partials/field.html' with field=form.address icon='fa-map-marker' %}
+          {% include 'partials/field.html' with field=form.category icon='fa-stethoscope' extra_class='span-2' %}
+          {% include 'partials/field.html' with field=form.image extra_class='span-2' %}
+        </div>
+        <div class="fieldset-title">Login details</div>
+        <div class="form-grid">
+          {% include 'partials/field.html' with field=form.username icon='fa-user' extra_class='span-2' %}
+          {% include 'partials/field.html' with field=form.password icon='fa-lock' %}
+          {% include 'partials/field.html' with field=form.confirm_password icon='fa-lock' %}
+        </div>
+        <button type="submit" class="btn btn-primary btn-block btn-lg mt-1"><i class="fa fa-user-plus"></i> Create account</button>
+        <p class="text-center mt-2 mb-0">Already registered? <a href="{% url 'login' %}"><b>Log in</b></a></p>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

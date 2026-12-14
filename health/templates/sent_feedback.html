@@ -1,0 +1,25 @@
+{% extends 'base_app.html' %}
+{% block title %}Feedback{% endblock %}
+{% block page_title %}Send Feedback{% endblock %}
+{% block content %}
+<div class="grid grid-main">
+  <div class="card">
+    <h3 class="card-title"><i class="fa fa-comment"></i> Tell us what you think</h3>
+    <p class="muted">Your feedback goes directly to the administrator and helps us improve the system.</p>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <div class="form-group"><label>Username</label><input class="form-input" value="{{ request.user.username }}" readonly></div>
+      {% include 'partials/field.html' with field=form.message %}
+      <button type="submit" class="btn btn-primary"><i class="fa fa-paper-plane"></i> Send feedback</button>
+    </form>
+  </div>
+  <div class="card">
+    <h3 class="card-title"><i class="fa fa-clock-o"></i> Your recent feedback</h3>
+    {% for f in mine %}
+      <div class="kv-row" style="display:block"><small class="muted">{{ f.date|date:"d M Y" }}</small><div>{{ f.messages|truncatechars:160 }}</div></div>
+    {% empty %}
+      <p class="muted">You have not sent any feedback yet.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

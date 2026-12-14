@@ -1,0 +1,49 @@
+{% extends 'base_public.html' %}
+{% block title %}{% if admin_login %}Admin login{% else %}Login{% endif %}{% endblock %}
+{% block content %}
+<div class="auth">
+  <div class="auth-side">
+    <span class="eyebrow" style="background:rgba(255,255,255,.08);color:#fda4af;width:max-content"><i class="fa fa-microchip"></i> {{ PROJECT_TYPE }}</span>
+    <h2>Your heart health, analysed by AI.</h2>
+    <p>Log in to run new predictions, review your history and connect with doctors.</p>
+    <ul>
+      <li><i class="fa fa-check-circle"></i> Risk probability from a validated ML model</li>
+      <li><i class="fa fa-check-circle"></i> Explained risk factors for every check</li>
+      <li><i class="fa fa-check-circle"></i> Doctor recommendations in your city</li>
+      <li><i class="fa fa-lock"></i> Secure, role-based access</li>
+    </ul>
+  </div>
+  <div class="auth-main">
+    <div class="auth-box">
+      <div class="auth-switch">
+        <a href="{% url 'login' %}" class="{% if not admin_login %}active{% endif %}"><i class="fa fa-user"></i> Patient / Doctor</a>
+        <a href="{% url 'login_admin' %}" class="{% if admin_login %}active{% endif %}"><i class="fa fa-shield"></i> Admin</a>
+      </div>
+      <h1>{% if admin_login %}Administrator login{% else %}Welcome back{% endif %}</h1>
+      <p class="muted">{% if admin_login %}Manage doctors, patients and the AI model.{% else %}Log in to your account to continue.{% endif %}</p>
+      <form method="post" class="mt-2">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.GET.next }}">
+        <div class="form-group">
+          <label for="uname">Username</label>
+          <div class="input-icon"><i class="fa fa-user"></i><input id="uname" type="text" class="form-input" name="uname" placeholder="Enter your username" required autofocus value="{{ request.POST.uname }}"></div>
+        </div>
+        <div class="form-group">
+          <label for="pwd">Password</label>
+          <div class="input-icon"><i class="fa fa-lock"></i><input id="pwd" type="password" class="form-input" name="pwd" placeholder="Enter your password" required></div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block btn-lg mt-1"><i class="fa fa-sign-in"></i> Log in</button>
+      </form>
+      {% if not admin_login %}
+      <p class="text-center mt-3">Don't have an account? <a href="{% url 'signup' %}"><b>Register here</b></a></p>
+      {% endif %}
+      {% if SHOW_DEMO %}
+      <div class="demo-creds">
+        <b>Demo accounts</b> (run <code>manage.py seed_demo</code>):<br>
+        {% if admin_login %}Admin: <code>admin</code> / <code>admin123</code>{% else %}Patient: <code>patient</code> / <code>patient123</code> · Doctor: <code>doctor</code> / <code>doctor123</code>{% endif %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends 'base_app.html' %}
+{% block title %}Feedback{% endblock %}
+{% block page_title %}Feedback &amp; Messages{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-header"><h3 class="card-title"><i class="fa fa-comments"></i> Patient feedback</h3><span class="badge badge-info">{{ dis|length }}</span></div>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>User</th><th>Email</th><th>Date</th><th>Message</th><th class="text-right">Action</th></tr></thead>
+      <tbody>
+      {% for i in dis %}
+        <tr>
+          <td><div class="person">{% include 'partials/avatar.html' with u=i.user %}<div><strong>{{ i.user.get_full_name|default:i.user.username }}</strong><span>{{ i.user.patient_set.first.contact }}</span></div></div></td>
+          <td>{{ i.user.email }}</td>
+          <td class="nowrap">{{ i.date|date:"d M Y" }}</td>
+          <td style="max-width:420px">{{ i.messages|linebreaksbr }}</td>
+          <td><div class="actions"><form class="inline" method="post" action="{% url 'delete_feedback' i.id %}" data-confirm="Delete this feedback?">{% csrf_token %}<button class="btn btn-danger btn-sm btn-icon"><i class="fa fa-trash-o"></i></button></form></div></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5"><div class="empty"><i class="fa fa-comments"></i>No feedback yet.</div></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><h3 class="card-title"><i class="fa fa-envelope"></i> Contact form messages</h3><span class="badge badge-info">{{ contacts|length }}</span></div>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>From</th><th>Subject</th><th>Message</th><th>Received</th><th class="text-right">Actions</th></tr></thead>
+      <tbody>
+      {% for m in contacts %}
+        <tr {% if not m.is_read %}style="background:#fffbeb"{% endif %}>
+          <td><strong>{{ m.name }}</strong><br><a href="mailto:{{ m.email }}" class="small">{{ m.email }}</a></td>
+          <td>{% if not m.is_read %}<span class="badge badge-warning">New</span> {% endif %}{{ m.subject }}</td>
+          <td style="max-width:380px">{{ m.message|linebreaksbr }}</td>
+          <td class="nowrap">{{ m.created|date:"d M Y, H:i" }}</td>
+          <td>
+            <div class="actions">
+              {% if not m.is_read %}<form class="inline" method="post" action="{% url 'contact_message_action' m.id %}">{% csrf_token %}<input type="hidden" name="action" value="read"><button class="btn btn-outline btn-sm"><i class="fa fa-check"></i> Mark read</button></form>{% endif %}
+              <form class="inline" method="post" action="{% url 'contact_message_action' m.id %}" data-confirm="Delete this message?">{% csrf_token %}<input type="hidden" name="action" value="delete"><button class="btn btn-danger btn-sm btn-icon"><i class="fa fa-trash-o"></i></button></form>
+            </div>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5"><div class="empty"><i class="fa fa-envelope-o"></i>No contact messages.</div></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

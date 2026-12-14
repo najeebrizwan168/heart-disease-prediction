@@ -1,0 +1,6 @@
+<div class="form-group{% if field.errors %} has-error{% endif %}{% if extra_class %} {{ extra_class }}{% endif %}" id="group-{{ field.name }}">
+  <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span style="color:var(--primary)">*</span>{% endif %}</label>
+  {% if icon %}<div class="input-icon"><i class="fa {{ icon }}"></i>{{ field }}</div>{% else %}{{ field }}{% endif %}
+  {% if field.help_text %}<div class="form-help">{{ field.help_text }}</div>{% endif %}
+  {% for e in field.errors %}<div class="form-error"><i class="fa fa-exclamation-circle"></i> {{ e }}</div>{% endfor %}
+</div>

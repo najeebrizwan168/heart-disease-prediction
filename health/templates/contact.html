@@ -1,0 +1,43 @@
+{% extends 'base_public.html' %}
+{% block title %}Contact{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <h1>Contact us</h1>
+    <p>Questions about the project or your account? Send us a message and the administrator will reply.</p>
+  </div>
+</section>
+<section class="section">
+  <div class="container">
+    <div class="grid grid-main">
+      <div class="card">
+        <h3 class="card-title"><i class="fa fa-envelope"></i> Send a message</h3>
+        <form method="post" novalidate class="mt-2">
+          {% csrf_token %}
+          <div class="form-grid">
+            {% include 'partials/field.html' with field=form.name icon='fa-user' %}
+            {% include 'partials/field.html' with field=form.email icon='fa-envelope' %}
+          </div>
+          {% include 'partials/field.html' with field=form.subject %}
+          {% include 'partials/field.html' with field=form.message %}
+          <button class="btn btn-primary" type="submit"><i class="fa fa-paper-plane"></i> Send message</button>
+        </form>
+      </div>
+      <div>
+        <div class="card">
+          <h3>Project team</h3>
+          <p class="muted">{{ SITE_NAME }} is an {{ PROJECT_TYPE }}.</p>
+          <ul style="padding-left:1.1rem">
+            {% for d in DEVELOPERS %}<li>{{ d }} – Developer</li>{% endfor %}
+            <li>{{ SUPERVISOR }} – Project Supervisor</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Need medical help?</h3>
+          <p class="muted mb-0">This website gives an AI-based risk estimate only. If you have chest pain, shortness of breath or other emergency symptoms, contact your local emergency services immediately.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

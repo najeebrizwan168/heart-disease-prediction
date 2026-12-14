@@ -1,0 +1,32 @@
+{% extends 'base_app.html' %}
+{% block title %}My profile{% endblock %}
+{% block page_title %}My Profile{% endblock %}
+{% block content %}
+<div class="card" style="max-width:860px">
+  <div class="profile-head">
+    {% include 'partials/avatar.html' with u=pro.user img=pro.image size='xl' %}
+    <div>
+      <h2>{{ pro.full_name }}</h2>
+      <div class="flex gap-1 wrap mt-1">
+        {% if is_doctor %}
+          <span class="badge badge-info"><i class="fa fa-user-md"></i> Doctor</span>
+          {% if pro.is_approved %}<span class="badge badge-success"><i class="fa fa-check"></i> Approved</span>{% else %}<span class="badge badge-warning">Pending approval</span>{% endif %}
+        {% else %}
+          <span class="badge badge-danger"><i class="fa fa-user"></i> Patient</span>
+        {% endif %}
+        <span class="badge badge-muted">@{{ pro.user.username }}</span>
+      </div>
+    </div>
+    <a href="{% url 'edit_profile' %}" class="btn btn-primary" style="margin-left:auto"><i class="fa fa-pencil"></i> Edit details</a>
+  </div>
+  <hr>
+  <div class="grid grid-2">
+    <div class="kv-row"><span><i class="fa fa-envelope"></i> Email</span><b>{{ pro.user.email|default:"—" }}</b></div>
+    <div class="kv-row"><span><i class="fa fa-phone"></i> Contact</span><b>{{ pro.contact|default:"—" }}</b></div>
+    <div class="kv-row"><span><i class="fa fa-birthday-cake"></i> Date of birth</span><b>{{ pro.dob|date:"d M Y"|default:"—" }}</b></div>
+    <div class="kv-row"><span><i class="fa fa-map-marker"></i> City</span><b>{{ pro.address|default:"—" }}</b></div>
+    {% if is_doctor %}<div class="kv-row"><span><i class="fa fa-stethoscope"></i> Specialization</span><b>{{ pro.category|default:"—" }}</b></div>{% endif %}
+    <div class="kv-row"><span><i class="fa fa-calendar"></i> Member since</span><b>{{ pro.user.date_joined|date:"d M Y" }}</b></div>
+  </div>
+</div>
+{% endblock %}

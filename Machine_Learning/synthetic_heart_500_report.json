@@ -1,0 +1,108 @@
+{
+  "n_synthetic": 500,
+  "synthetic_healthy": 270,
+  "synthetic_disease": 230,
+  "exact_copies_of_real_patients": 0,
+  "means": [
+    {
+      "feature": "age",
+      "group": "healthy",
+      "real_mean": 52.64,
+      "synthetic_mean": 52.99
+    },
+    {
+      "feature": "age",
+      "group": "disease",
+      "real_mean": 56.74,
+      "synthetic_mean": 57.41
+    },
+    {
+      "feature": "trestbps",
+      "group": "healthy",
+      "real_mean": 129.18,
+      "synthetic_mean": 129.44
+    },
+    {
+      "feature": "trestbps",
+      "group": "disease",
+      "real_mean": 134.46,
+      "synthetic_mean": 136.04
+    },
+    {
+      "feature": "chol",
+      "group": "healthy",
+      "real_mean": 243.49,
+      "synthetic_mean": 242.99
+    },
+    {
+      "feature": "chol",
+      "group": "disease",
+      "real_mean": 251.46,
+      "synthetic_mean": 253.44
+    },
+    {
+      "feature": "thalach",
+      "group": "healthy",
+      "real_mean": 158.58,
+      "synthetic_mean": 158.92
+    },
+    {
+      "feature": "thalach",
+      "group": "disease",
+      "real_mean": 138.95,
+      "synthetic_mean": 139.73
+    },
+    {
+      "feature": "oldpeak",
+      "group": "healthy",
+      "real_mean": 0.6,
+      "synthetic_mean": 0.65
+    },
+    {
+      "feature": "oldpeak",
+      "group": "disease",
+      "real_mean": 1.6,
+      "synthetic_mean": 1.67
+    }
+  ],
+  "method": "class-conditional Gaussian copula with empirical marginals",
+  "seed": 42,
+  "source_rows_used": 296,
+  "real_test_rows": 60,
+  "tstr_accuracy_on_real": 0.8667,
+  "tstr_roc_auc_on_real": 0.9554,
+  "baseline_real_trained_accuracy": 0.8833,
+  "baseline_real_trained_roc_auc": 0.9565,
+  "real_check_per_model": {
+    "Logistic Regression": {
+      "synthetic_trained_accuracy": 0.8667,
+      "synthetic_trained_roc_auc": 0.9554,
+      "real_trained_accuracy": 0.8833,
+      "real_trained_roc_auc": 0.9565
+    },
+    "Random Forest": {
+      "synthetic_trained_accuracy": 0.85,
+      "synthetic_trained_roc_auc": 0.9487,
+      "real_trained_accuracy": 0.8667,
+      "real_trained_roc_auc": 0.9554
+    },
+    "Gradient Boosting": {
+      "synthetic_trained_accuracy": 0.8333,
+      "synthetic_trained_roc_auc": 0.952,
+      "real_trained_accuracy": 0.8667,
+      "real_trained_roc_auc": 0.9475
+    },
+    "Support Vector Machine": {
+      "synthetic_trained_accuracy": 0.9,
+      "synthetic_trained_roc_auc": 0.9498,
+      "real_trained_accuracy": 0.8833,
+      "real_trained_roc_auc": 0.9565
+    },
+    "K-Nearest Neighbours": {
+      "synthetic_trained_accuracy": 0.8833,
+      "synthetic_trained_roc_auc": 0.9453,
+      "real_trained_accuracy": 0.8,
+      "real_trained_roc_auc": 0.9353
+    }
+  }
+}

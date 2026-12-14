@@ -1,0 +1,34 @@
+{
+  "Logistic regression": {
+    "plateau_accuracy": 1.0,
+    "b": 0.34208927807018513,
+    "c": 0.15050094409687592,
+    "patients_needed_for_90": 3540.6023655599956,
+    "accuracy_at_272": 0.8535,
+    "gain_last_doubling": 0.0147
+  },
+  "Random forest": {
+    "plateau_accuracy": 0.9317,
+    "b": 0.3035413584242376,
+    "c": 0.21657872381396642,
+    "patients_needed_for_90": 33990.29194387999,
+    "accuracy_at_272": 0.8382,
+    "gain_last_doubling": 0.0124
+  },
+  "SVM (linear)": {
+    "plateau_accuracy": 1.0,
+    "b": 0.29941597671590775,
+    "c": 0.11221004322477122,
+    "patients_needed_for_90": 17558.80786370804,
+    "accuracy_at_272": 0.8369,
+    "gain_last_doubling": 0.0078
+  },
+  "Voting SVM+NB+ID3": {
+    "plateau_accuracy": 0.8893,
+    "b": 0.2646162571012759,
+    "c": 0.30100931693178357,
+    "patients_needed_for_90": null,
+    "accuracy_at_272": 0.8383,
+    "gain_last_doubling": 0.0066
+  }
+}

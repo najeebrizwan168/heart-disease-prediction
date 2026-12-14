@@ -1,0 +1,35 @@
+{% extends 'base_app.html' %}
+{% block title %}Find a doctor{% endblock %}
+{% block page_title %}Find a Doctor{% endblock %}
+{% block content %}
+<div class="card mb-3">
+  <form method="get" class="form-grid-3" style="align-items:end">
+    {% include 'partials/field.html' with field=form.q icon='fa-user-md' %}
+    {% include 'partials/field.html' with field=form.city icon='fa-map-marker' %}
+    {% include 'partials/field.html' with field=form.category icon='fa-stethoscope' %}
+    <div class="flex gap-1" style="grid-column:1/-1">
+      <button class="btn btn-primary" type="submit"><i class="fa fa-search"></i> Search</button>
+      <a href="{% url 'search_doctor' %}" class="btn btn-ghost">Reset</a>
+    </div>
+  </form>
+</div>
+<p class="muted">{{ doctors|length }} verified doctor{{ doctors|length|pluralize }} found</p>
+<div class="grid grid-3">
+  {% for d in doctors %}
+  <div class="doc-card">
+    {% include 'partials/avatar.html' with u=d.user img=d.image size='lg' %}
+    <div class="info">
+      <strong>Dr. {{ d.full_name }}</strong>
+      <span class="badge badge-info">{{ d.category|default:"Doctor" }}</span>
+      <div class="meta mt-1">
+        <span><i class="fa fa-map-marker"></i> {{ d.address }}</span>
+        <span><i class="fa fa-phone"></i> {{ d.contact }}</span>
+        {% if d.user.email %}<span><i class="fa fa-envelope"></i> <a href="mailto:{{ d.user.email }}">{{ d.user.email }}</a></span>{% endif %}
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="card empty" style="grid-column:1/-1"><i class="fa fa-user-md"></i>No doctors match your search.</div>
+  {% endfor %}
+</div>
+{% endblock %}

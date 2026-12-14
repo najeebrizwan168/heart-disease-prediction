@@ -1,0 +1,82 @@
+{% extends 'base_app.html' %}
+{% load health_extras %}
+{% block title %}Prediction result{% endblock %}
+{% block page_title %}AI Prediction Result{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Prediction #{{ record.pk }}</h1>
+    <p>{{ record.patient.full_name }} · {{ record.created|date:"d M Y, H:i" }}</p>
+  </div>
+  <div class="flex gap-1 no-print">
+    <button onclick="window.print()" class="btn btn-outline"><i class="fa fa-print"></i> Print report</button>
+    {% if user_role == 'patient' %}<a href="{% url 'add_heartdetail' %}" class="btn btn-primary"><i class="fa fa-refresh"></i> New prediction</a>{% endif %}
+  </div>
+</div>
+
+<div class="card mb-3">
+  <div class="result-hero">
+    <div class="gauge" style="--val:{{ record.risk_percent|default:0|stringformat:'s' }};--color:{% if record.has_disease %}var(--danger){% else %}var(--success){% endif %}">
+      <div><b>{% if record.risk_percent is not None %}{{ record.risk_percent }}%{% else %}—{% endif %}</b><small>disease probability</small></div>
+    </div>
+    <div>
+      {% if record.has_disease %}
+        <div class="verdict bad"><i class="fa fa-exclamation-circle"></i> Risk of heart disease detected</div>
+        <p>The AI model found a pattern similar to patients who had heart disease. <b>Please consult a cardiologist</b> for proper tests and diagnosis.</p>
+      {% else %}
+        <div class="verdict good"><i class="fa fa-check-circle"></i> You are likely healthy</div>
+        <p>The AI model did not find a pattern associated with heart disease. Keep up a healthy lifestyle and have regular check-ups.</p>
+      {% endif %}
+      <div class="flex gap-1 wrap">
+        {% if risk_level %}<span class="badge {% if risk_level == 'High' %}badge-danger{% elif risk_level == 'Moderate' %}badge-warning{% else %}badge-success{% endif %}">{{ risk_level }} risk</span>{% endif %}
+        {% if record.model_name %}<span class="badge badge-info"><i class="fa fa-microchip"></i> {{ record.model_name }}</span>{% endif %}
+        {% if record.prediction_accuracy %}<span class="badge badge-muted">Model accuracy {{ record.prediction_accuracy|floatformat:1 }}%</span>{% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <h3 class="card-title"><i class="fa fa-list-alt"></i> Submitted values</h3>
+    {% for label, value in details %}
+      <div class="kv-row"><span>{{ label }}</span><b>{{ value }}</b></div>
+    {% empty %}
+      <p class="muted">Values are not available for this older record.</p>
+    {% endfor %}
+  </div>
+  <div class="card">
+    <h3 class="card-title"><i class="fa fa-exclamation-triangle"></i> Risk factors found</h3>
+    {% if factors %}
+      <ul class="factor-list">{% for f in factors %}<li><i class="fa fa-warning"></i> {{ f }}</li>{% endfor %}</ul>
+    {% else %}
+      <div class="notice notice-success"><i class="fa fa-check"></i> None of the common clinical warning signs were found in these values.</div>
+    {% endif %}
+    <p class="disclaimer mt-2"><i class="fa fa-info-circle"></i> Risk factors are rule-based guidance from standard clinical thresholds. The final prediction comes from the AI model. This is not a medical diagnosis.</p>
+  </div>
+</div>
+
+{% if record.has_disease %}
+<div class="card mt-3">
+  <div class="card-header">
+    <h3 class="card-title"><i class="fa fa-user-md"></i> {% if nearby %}Recommended doctors in {{ record.patient.address }}{% else %}Recommended doctors{% endif %}</h3>
+    {% if user_role == 'patient' %}<a href="{% url 'search_doctor' %}" class="btn btn-outline btn-sm">Search all doctors</a>{% endif %}
+  </div>
+  {% if not nearby and doctors %}<p class="muted small">No approved doctor is registered in your city yet, so here are other verified doctors.</p>{% endif %}
+  <div class="grid grid-3">
+    {% for d in doctors %}
+      <div class="doc-card">
+        {% include 'partials/avatar.html' with u=d.user img=d.image size='lg' %}
+        <div class="info">
+          <strong>Dr. {{ d.full_name }}</strong>
+          <span class="badge badge-info">{{ d.category|default:"Doctor" }}</span>
+          <div class="meta mt-1"><span><i class="fa fa-map-marker"></i> {{ d.address }}</span><span><i class="fa fa-phone"></i> {{ d.contact }}</span>{% if d.user.email %}<span><i class="fa fa-envelope"></i> {{ d.user.email }}</span>{% endif %}</div>
+        </div>
+      </div>
+    {% empty %}
+      <div class="empty"><i class="fa fa-user-md"></i>No approved doctors are registered yet.</div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}
